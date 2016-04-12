@@ -38,7 +38,7 @@ and..
 
 `</script>`
 
-3. Add another '<body>' code thats '<div>'. This part of the code allows yout to control the sizing of the painting canvas. You can adjust it to whatever size you wan. We set it to the width of laptop we were using.
+3. Add another `<body>` code thats `<div>`. This part of the code allows yout to control the sizing of the painting canvas. You can adjust it to whatever size you wan. We set it to the width of laptop we were using.
 
 `<body>`
 

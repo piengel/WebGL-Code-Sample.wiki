@@ -19,6 +19,59 @@
 #Getting Started#
 The best way to set up your project is to get familiar with [Codepen](http://codepen.io/)
 
+###Code Initialization###
+1. Add a header for your HTML `<title>` and `<meta charset="UTF-8">`
 
+2. Add the following code on `<body>` to your implementation.
+ 
+`<script id="vertex-shader" type="x-shader/x-vertex">`
+
+  `attribute vec4 vPosition; attribute vec4 vColor; varying vec4 fColor; void main() { gl_Position = vPosition; fColor = vColor; }`
+
+`</script>`
+
+and..
+
+`<script id="fragment-shader" type="x-shader/x-fragment">`
+
+  `precision mediump float; varying vec4 fColor; void main() { gl_FragColor = fColor; }`
+
+`</script>`
+
+3. Add another '<body>' code thats '<div>'. This part of the code allows yout to control the sizing of the painting canvas. You can adjust it to whatever size you wan. We set it to the width of laptop we were using.
+
+`<body>`
+
+  `<div>`
+
+    `<canvas id="gl-canvas" width="1400" height="512 ">`
+
+    `</canvas>`
+
+  `</div>`
+
+4. To create a color selection menu add another '<div>', This code sample provides a description of each paint color that is provided and gives you the option to choose whatever color you want to. `<button>` allows you to clear your canvas
+
+  `<select id="mymenu" size="7">`
+
+      `<option value="0 ">Black</option>`
+
+      `<option value="1 ">Red</option>`
+
+      `<option value="2 ">Yellow</option>`
+
+      `<option value="3 ">Green</option>`
+
+      `<option value="4 ">Blue</option>`
+
+      `<option value="5 ">Magenta</option>`
+
+      `<option value="6 ">Cyan</option>`
+
+    `</select>`
+    
+`<button id="clearButton">Clear</button>`
+
+5. 
 
 

@@ -151,3 +151,11 @@ Creating either a fragment or a vertex shader based on its type and passing it a
 
       `return shader;`
   `}`
+
+##Matrix##
+1. We send WebGL values from our JS style matrices
+
+`  function setMatrixUniforms() {`
+    `gl.uniformMatrix4fv(shaderProgram.pMatrixUniform, false, pMatrix);`
+    `gl.uniformMatrix4fv(shaderProgram.mvMatrixUniform, false, mvMatrix);`
+  `}`

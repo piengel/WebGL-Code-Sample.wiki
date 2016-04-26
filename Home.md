@@ -24,11 +24,20 @@ The best way to set up your project is to get familiar with [Codepen](http://cod
 
 2. Add the following code on `<body>` to your implementation.
  
-`<script id="vertex-shader" type="x-shader/x-vertex">`
+`  </head>`
 
-  `attribute vec4 vPosition; attribute vec4 vColor; varying vec4 fColor; void main() { gl_Position = vPosition; fColor = vColor; }`
+  `<body>`
 
-`</script>`
+    `<html >`
+  `<head>`
+    `<meta charset="UTF-8">`
+    `<title>Simple WebGL Paint</title>`
+    
+    
+  `</head>`
+
+  `<body>`
+
 
 and..
 

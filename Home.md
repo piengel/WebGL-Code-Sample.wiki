@@ -24,267 +24,130 @@ The best way to set up your project is to get familiar with [Codepen](http://cod
 
 2. Add the following code on `<body>` to your implementation.
  
-`  </head>`
+`<head>`
+`<title>Learning WebGL &mdash; lesson 1</title>`
+`<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">`
 
-  `<body>`
+`<script type="text/javascript" src="glMatrix-0.9.5.min.js"></script>`
 
-    `<html >`
-  `<head>`
-    `<meta charset="UTF-8">`
-    `<title>Simple WebGL Paint</title>`
-    
-    
-  `</head>`
+and...
 
-  `<body>`
-
-
-and..
-
-`<script id="fragment-shader" type="x-shader/x-fragment">`
-
-  `precision mediump float; varying vec4 fColor; void main() { gl_FragColor = fColor; }`
-
+`<script id="shader-fs" type="x-shader/x-fragment">`
+    `precision mediump float;`
+    `void main(void) {`
+        `gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);`
+    `}`
 `</script>`
 
-##Adding a Canvas##
-1. Add another `<body>` code thats `<div>`. This part of the code allows yout to control the sizing of the painting canvas. You can adjust it to whatever size you wan. We set it to the width of laptop we were using.
+Shader-fs and shader-vs actually not JavaScript but GLSL. Fragment shader does pretty much nothing, it has a bit of obligatory boilerplate code to tell graphics card how precise we want it to be floating-point numbers
 
-`<body>`
 
-  `<div>`
+##Adding a Shader##
+1. This part of the code allows you to know your shader
 
-    `<canvas id="gl-canvas" width="1400" height="512 ">`
+`<script id="shader-vs" type="x-shader/x-vertex">`
+    `attribute vec3 aVertexPosition;`
+    `uniform mat4 uMVMatrix;`
+    `uniform mat4 uPMatrix;`
+    `void main(void) {`
+        `gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);`
+    `}`
+`</script>`
 
-    `</canvas>`
+2. The function `<webGLStart>` holds details of objects, bkg color RGBa, ensure objects drawn behind bkg are hidden, and draws objects using buffers 
+` function webGLStart() {`
+        `var canvas = document.getElementById("lesson01-canvas");`
+        `initGL(canvas);`
+        `initShaders();`
+        `initBuffers(); `
+        `gl.clearColor(0.0, 0.0, 0.0, 1.0); `
+        `gl.enable(gl.DEPTH_TEST); `
+        `drawScene(); `
+    `}`
 
-  `</div>`
+3. Leave all of the WebGL setup code to a JavaScript function called webGLStart, which you can see is called once the page is loaded.
 
-2. To create a color selection menu add another '<div>', This code sample provides a description of each paint color that is provided and gives you the option to choose whatever color you want to. `<button>` allows you to clear your canvas
+`   function webGLStart() {`
+    `var canvas = document.getElementById("lesson01-canvas");`
+    `initGL(canvas);`
+    `initShaders();`
+    `initBuffers();`
 
-  `<select id="mymenu" size="7">`
+    `gl.clearColor(0.0, 0.0, 0.0, 1.0);`
+    `gl.enable(gl.DEPTH_TEST);`
 
-      `<option value="0 ">Black</option>`
+    `drawScene();`
+  `}`
 
-      `<option value="1 ">Red</option>`
 
-      `<option value="2 ">Yellow</option>`
+##Canvas##
+1. This is where the 3D graphics live (new for HTML5) They support new kinds of JavaScript drawn elements in webpage -both 2D and 3D. Only specify layout properties here
 
-      `<option value="3 ">Green</option>`
+`    </head> `
 
-      `<option value="4 ">Blue</option>`
+`<body onload="webGLStart();">`
+    `<h1>Simple WebGL Drawings</h1><br />`
 
-      `<option value="5 ">Magenta</option>`
+    `<canvas id="lesson01-canvas" style="border: none;" width="500" height="500"></canvas>`
 
-      `<option value="6 ">Cyan</option>`
-
-    `</select>`
-
-`<button id="clearButton">Clear</button>`
-
-and then end it with `</div>` and `</body>`
-
-##Copyright##
-1. Adding the source code is one of the most important aspect towards this sample code:
-
-    `</html>`
-
-    `<script src='http://www.cs.unm.edu/~angel/COURSERA/CODE/Common/webgl-utils.js'>`
-
-    `</script>`
-
-    `<script src='http://www.cs.unm.edu/~angel/COURSERA/CODE/Common/initShaders.js'>`
-
-    `</script>`
-
-    `<script src='http://www.cs.unm.edu/~angel/COURSERA/CODE/Common/MV.js'>`
-
-    `</script>`
-
-    `<script src="js/index.js"></script>`
-
-    `</body>`
-
-    `</html>`
+    `<br/>`
 
 #Starting the JS#
 1. Implement commands 
 
-`"use strict";`
-
-`var canvas;`
-`var gl;`
-
-`var maxNumVertices = 20000;`
-`var index = 0;`
-
-`var delay = 50;`
-
-`var cindex = 0;`
-
-`var colors = [`
-
-##Creating your color palette##
-To provide a color choice, simply call the command that you already created `var colors` and then create your values:
-
-  `vec4(0.0, 0.0, 0.0, 1.0), // black`
-
-  `vec4(1.0, 0.0, 0.0, 1.0), // red`
-
-  `vec4(1.0, 1.0, 0.0, 1.0), // yellow`
-
-  `vec4(0.0, 1.0, 0.0, 1.0), // green`
-
-  `vec4(0.0, 0.0, 1.0, 1.0), // blue`
-
-  `vec4(1.0, 0.0, 1.0, 1.0), // magenta`
-
-  `vec4(0.0, 1.0, 1.0, 1.0) // cyan`
-
-`]; // color choices`
-
-##Brush Size##
-For the user to interact with the choice selections, there must be a command that activates the menu option. 
-
-`var m = document.getElementById("mymenu");`
-
-This command will control the menu
-
-`  m.addEventListener("click", function() {`
-
-    `cindex = m.selectedIndex;`
-
-  `});`
-
-To create the clear button, call `var c` as the command that will create the clear button
-
-`  var c = document.getElementById("clearButton")`
-
-  `c.addEventListener("click", function(){`
-
-    `index = 0;`
-
-    `numPolygons = 0;`
-
-    `numIndices = [];`
-
-    `numIndices[0] = 0;`
-
-    `start = [0];`
-
-  `});`
-
-#Touch Interactive##
-The value touch on the canvas informs how far the mouse pointer can draw. This is called for mousedown, mouseup, and mousemove. 
-
-`canvas.addEventListener("mousedown", function(event){`
-
-    `mouseClicked = true;`
-
-    `numPolygons++;`
-
-    `numIndices[numPolygons] = 0;`
-
-    `start[numPolygons] = index;`
-
-  `});`
-  
-  `canvas.addEventListener("mouseup", function(event){`
-
-    `mouseClicked = false;`
-
-  `});`
-  
-  `canvas.addEventListener("mousemove", function(event) {`
-
-    `if(mouseClicked){`
-
-      `t = vec2(2 * event.clientX / canvas.width - 1,`
-
-        `2 * (canvas.height - event.clientY) / canvas.height - 1);`
-
-      `gl.bindBuffer(gl.ARRAY_BUFFER, bufferId);`
-
-      `gl.bufferSubData(gl.ARRAY_BUFFER, 8 * index, flatten(t));`
-
-      `t = vec4(colors[cindex]);`
-
-      `gl.bindBuffer(gl.ARRAY_BUFFER, cBufferId);`
-
-      `gl.bufferSubData(gl.ARRAY_BUFFER, 16 * index, flatten(t));`
-
-      `numIndices[numPolygons]++;`
-
-      `index++;`
-
+`glMatrixArrayType = typeof Float32Array != "undefined" ? Float32Array : typeof WebGLFloatArray != "undefined" ? WebGLFloatArray : Array;`
+`var vec3 = {};`
+`vec3.create = function(a) {`
+    `var b = new glMatrixArrayType(3);`
+    `if (a) {`
+        `b[0] = a[0];`
+        `b[1] = a[1];`
+        `b[2] = a[2]`
     `}`
+    `return b`
 
-  `});`
+##Vertices##
+Define vertex postions as a JavaScript list. The triangle is at the center as (0,0,0).
 
-  `gl.viewport(0, 0, canvas.width, canvas.height);`
+`  var vertices = [`
+         `0.0,  1.0,  0.0,`
+        `-1.0, -1.0,  0.0,`
+         `1.0, -1.0,  0.0`
+    `];`
 
-  `gl.clearColor(0.8, 0.8, 0.8, 1.0);`
+##getShader##
+Creating either a fragment or a vertex shader based on its type and passing it as WebGL
 
-  `gl.clear(gl.COLOR_BUFFER_BIT);`
+`function getShader(gl, id) {`
+      `var shaderScript = document.getElementById(id);`
+      `if (!shaderScript) {`
+          `return null;`
+      `}`
 
-  `//`
+      `var str = "";`
+      `var k = shaderScript.firstChild;`
+      `while (k) {`
+          `if (k.nodeType == 3)`
+              `str += k.textContent;`
+          `k = k.nextSibling;`
+      `}`
 
-  `//  Load shaders and initialize attribute buffers`
+      `var shader;`
+      `if (shaderScript.type == "x-shader/x-fragment") {`
+          `shader = gl.createShader(gl.FRAGMENT_SHADER);`
+      `} else if (shaderScript.type == "x-shader/x-vertex") {`
+          `shader = gl.createShader(gl.VERTEX_SHADER);`
+      `} else {`
+          `return null;`
+      `}`
 
-  `//`
+      `gl.shaderSource(shader, str);`
+      `gl.compileShader(shader);`
 
-  `var program = initShaders(gl, "vertex-shader", "fragment-shader");`
+      `if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {`
+          `alert(gl.getShaderInfoLog(shader));`
+          `return null;`
+      `}`
 
-  `gl.useProgram(program);`
-
-  `var bufferId = gl.createBuffer();`
-
-  `gl.bindBuffer(gl.ARRAY_BUFFER, bufferId);`
-
-  `gl.bufferData(gl.ARRAY_BUFFER, 8 * maxNumVertices, gl.STATIC_DRAW);`
-
-  `var vPos = gl.getAttribLocation(program, "vPosition");`
-
-  `gl.vertexAttribPointer(vPos, 2, gl.FLOAT, false, 0, 0);`
-
-  `gl.enableVertexAttribArray(vPos);`
-
-  `var cBufferId = gl.createBuffer();`
-
-  `gl.bindBuffer(gl.ARRAY_BUFFER, cBufferId);`
-
-  `gl.bufferData(gl.ARRAY_BUFFER, 16 * maxNumVertices, gl.STATIC_DRAW);`
-
-  `var vColor = gl.getAttribLocation(program, "vColor");`
-
-  `gl.vertexAttribPointer(vColor, 4, gl.FLOAT, false, 0, 0);`
-
-  `gl.enableVertexAttribArray(vColor);`
-
-  `render();`
-
-`}`
-
-`function render() {`
-
-  `gl.clear(gl.COLOR_BUFFER_BIT);`
-
-  `for (var i = 0; i <= numPolygons; i++) {`
-
-    `gl.drawArrays(gl.LINE_STRIP, start[i], numIndices[i]);`
-
+      `return shader;`
   `}`
-
-  `setTimeout(`
-
-    `function() {`
-
-      `requestAnimFrame(render);`
-
-    `}, delay`
-
-  `);`
-
-`}`
-
-[Link](http://codepen.io/piengel/pen/LNQmgL) to WebGL Code Sample 

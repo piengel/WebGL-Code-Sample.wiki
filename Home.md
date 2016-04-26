@@ -25,7 +25,9 @@ The best way to set up your project is to get familiar with [Codepen](http://cod
 2. Add the following code on `<body>` to your implementation.
  
 `<head>`
+
 `<title>Learning WebGL &mdash; lesson 1</title>`
+
 `<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">`
 
 `<script type="text/javascript" src="glMatrix-0.9.5.min.js"></script>`
@@ -33,10 +35,15 @@ The best way to set up your project is to get familiar with [Codepen](http://cod
 and...
 
 `<script id="shader-fs" type="x-shader/x-fragment">`
+
     `precision mediump float;`
+
     `void main(void) {`
+
         `gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);`
+
     `}`
+
 `</script>`
 
 Shader-fs and shader-vs actually not JavaScript but GLSL. Fragment shader does pretty much nothing, it has a bit of obligatory boilerplate code to tell graphics card how precise we want it to be floating-point numbers
@@ -46,37 +53,59 @@ Shader-fs and shader-vs actually not JavaScript but GLSL. Fragment shader does p
 1. This part of the code allows you to know your shader
 
 `<script id="shader-vs" type="x-shader/x-vertex">`
+
     `attribute vec3 aVertexPosition;`
+
     `uniform mat4 uMVMatrix;`
+
     `uniform mat4 uPMatrix;`
+
     `void main(void) {`
+
         `gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);`
+
     `}`
+
 `</script>`
 
 2. The function `<webGLStart>` holds details of objects, bkg color RGBa, ensure objects drawn behind bkg are hidden, and draws objects using buffers 
+
 ` function webGLStart() {`
+
         `var canvas = document.getElementById("lesson01-canvas");`
+
         `initGL(canvas);`
+
         `initShaders();`
+
         `initBuffers(); `
+
         `gl.clearColor(0.0, 0.0, 0.0, 1.0); `
+
         `gl.enable(gl.DEPTH_TEST); `
+
         `drawScene(); `
+
     `}`
 
 3. Leave all of the WebGL setup code to a JavaScript function called webGLStart, which you can see is called once the page is loaded.
 
 `   function webGLStart() {`
+
     `var canvas = document.getElementById("lesson01-canvas");`
+
     `initGL(canvas);`
+
     `initShaders();`
+
     `initBuffers();`
 
     `gl.clearColor(0.0, 0.0, 0.0, 1.0);`
+
     `gl.enable(gl.DEPTH_TEST);`
 
     `drawScene();`
+
   `}`
 
 
@@ -86,6 +115,7 @@ Shader-fs and shader-vs actually not JavaScript but GLSL. Fragment shader does p
 `    </head> `
 
 `<body onload="webGLStart();">`
+
     `<h1>Simple WebGL Drawings</h1><br />`
 
     `<canvas id="lesson01-canvas" style="border: none;" width="500" height="500"></canvas>`
@@ -95,24 +125,39 @@ Shader-fs and shader-vs actually not JavaScript but GLSL. Fragment shader does p
 #Starting the JS#
 1. Implement commands 
 
-`glMatrixArrayType = typeof Float32Array != "undefined" ? Float32Array : typeof WebGLFloatArray != "undefined" ? WebGLFloatArray : Array;`
+`glMatrixArrayType = typeof Float32Array != "undefined" ? Float32Array : typeof WebGLFloatArray != "undefined" ? 
+
+WebGLFloatArray : Array;`
+
 `var vec3 = {};`
+
 `vec3.create = function(a) {`
+
     `var b = new glMatrixArrayType(3);`
+
     `if (a) {`
+
         `b[0] = a[0];`
+
         `b[1] = a[1];`
+
         `b[2] = a[2]`
+
     `}`
+
     `return b`
 
 ##Vertices##
 Define vertex postions as a JavaScript list. The triangle is at the center as (0,0,0).
 
 `  var vertices = [`
+
          `0.0,  1.0,  0.0,`
+
         `-1.0, -1.0,  0.0,`
+
          `1.0, -1.0,  0.0`
+
     `];`
 
 ##getShader##
@@ -156,6 +201,9 @@ Creating either a fragment or a vertex shader based on its type and passing it a
 1. We send WebGL values from our JS style matrices
 
 `  function setMatrixUniforms() {`
+
     `gl.uniformMatrix4fv(shaderProgram.pMatrixUniform, false, pMatrix);`
+
     `gl.uniformMatrix4fv(shaderProgram.mvMatrixUniform, false, mvMatrix);`
+
   `}`
